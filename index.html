@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>General Knowledge Quiz</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    margin: 0;
+    text-align: center;
+    color: white;
+}
+
+.container {
+    max-width: 600px;
+    margin: 60px auto;
+    background: rgba(0,0,0,0.7);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+h1, h2 {
+    margin-bottom: 15px;
+}
+
+input {
+    padding: 12px;
+    width: 80%;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    margin-bottom: 15px;
+}
+
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    background: #ff7eb3;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #ff4f81;
+    transform: scale(1.05);
+}
+
+.option {
+    background: #444;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.option:hover {
+    background: #666666;
+}
+
+.correct {
+    background: #28a745 !important;
+    animation: pop 0.3s;
+}
+
+.wrong {
+    background: #dc3545 !important;
+    animation: shake 0.3s;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+@keyframes pop {
+    50% {transform: scale(1.2);}
+}
+
+@keyframes shake {
+    25% {transform: translateX(-5px);}
+    50% {transform: translateX(5px);}
+    75% {transform: translateX(-5px);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Name Screen -->
+<div class="container" id="startScreen">
+    <h1>General Knowledge Quiz</h1>
+    <p>Enter your name to begin</p>
+    <input type="text" id="username" placeholder="Your Name">
+    <br>
+    <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<!-- Quiz Screen -->
+<div class="container" id="quizScreen" style="display:none;">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+</div>
+
+<!-- Result Screen -->
+<div class="container" id="resultScreen" style="display:none;">
+    <h1>🎉 Congratulation!</h1>
+    <h2 id="resultText"></h2>
+    <button onclick="location.reload()">Restart</button>
+</div>
+
+<script>
+const questions = [
+    {q:"Which planet is called the Red Planet?", o:["Mars","Saturn","Jupiter","Neptune"], a:0},
+    {q:"Who invented Telephone?", o:["Charles Babbage","Issac Newton","Thomas Edison","Alexander Graham Bell"], a:3},
+    {q:"Who invented the World Wide Web?", o:["Warren Baffett","Tim Berners-Lee","Nicolas Tesla","Steve Jobs"], a:1},
+    {q:"Which of the following components of the CPU is responsible for performing calculations, such as addition, subtraction, and logical comparison?", o:["Control Unit","ALU(Arithmetic LOgic Unit)","Memory unit","Register"], a:1},
+    {q:"who is the first King of Bhutan?", o:["Genghis Khan","Jigme Khesar Namgyel Wangchuck","Gongsar Ugyen Wangchuck","Jigyel Ugyen Wangchuck"], a:2},
+    {q:"On which year McMohan Line (Boundry between India and Tibet, from Arunachal Pradesh) was establised?", o:["1914","1945","1919","1982"], a:0},
+    {q:"Which is a programming language?", o:["HTTP","FTP","Python","SMTP"], a:2},
+    {q:"How many districts(Dzongkhags) are there in Bhutan?", o:["15","27","20","32"], a:2},
+    {q:"Which is NOT an OS?", o:["Linux","Windows","Oracle","MacOS"], a:2},
+    {q:"In which year NEFA was renamed as Arunachal Pradesh?", o:["1974","1947","1972","2000"], a:2}
+];
+
+let current = 0;
+let score = 0;
+let username = "";
+
+function startQuiz() {
+    username = document.getElementById("username").value.trim();
+
+    if(username === "") {
+        alert("Please enter your name!");
+        return;
+    }
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "block";
+
+    loadQuestion();
+}
+
+function loadQuestion() {
+    if(current >= questions.length) {
+        showResult();
+        return;
+    }
+
+    const q = questions[current];
+    document.getElementById("question").innerText = (current+1) + ". " + q.q;
+
+    let optionsHTML = "";
+    q.o.forEach((opt, i) => {
+        optionsHTML += `<div class="option" onclick="checkAnswer(${i}, this)">${opt}</div>`;
+    });
+
+    document.getElementById("options").innerHTML = optionsHTML;
+}
+
+function checkAnswer(selected, element) {
+    const correct = questions[current].a;
+    const options = document.querySelectorAll(".option");
+
+    options.forEach(opt => opt.onclick = null);
+
+    if(selected === correct) {
+        element.classList.add("correct");
+        score++;
+    } else {
+        element.classList.add("wrong");
+        options[correct].classList.add("correct");
+    }
+
+    setTimeout(() => {
+        current++;
+        loadQuestion();
+    }, 800);
+}
+
+function showResult() {
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "block";
+
+    document.getElementById("resultText").innerText =
+        username + ", you scored " + score + " out of " + questions.length + "!";
+}
+</script>
+
+</body>
+</html>
